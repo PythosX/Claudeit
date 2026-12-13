@@ -1,17 +1,42 @@
-# Security
+# Security Policy — Claudeit
 
-claude-swap stores login credentials. If you find a flaw in how it stores, moves or exposes them, please report it privately and not in a public issue.
+Claudeit manages multi-account Claude Code workflows through a central cloud host. Protecting authentication material and isolating owner access is a primary design requirement.
 
-## Reporting a vulnerability
+## Security Architecture
 
-Use [Report a vulnerability](https://github.com/realiti4/claude-swap/security/advisories/new) on GitHub. Only the maintainer can see the report.
+1. **Central Host Credential Isolation**
+   - Raw Claude OAuth access tokens, refresh tokens, API keys, and `.credentials.json` / `credentials/` files reside **only** on the central host's persistent storage (`/var/data` with `0700` directory permissions).
+   - Credentials are **never** stored in Supabase tables, sent to browser clients, saved in `localStorage`, or written to application logs.
 
-Say which cswap version and operating system you used and how to reproduce the problem. Do not include a token, an API key or the contents of a credential file.
+2. **Authentication, Sessions, and CSRF**
+   - Production deployments (`APP_ENV=production`) require **Supabase Auth** and explicitly reject `ALLOW_LOCAL_DEV_AUTH=true`.
+   - Backend sessions use signed `HttpOnly`, `Secure`, `SameSite` cookies paired with double-submit CSRF verification (`X-CSRF-Token`) on mutating requests.
+   - Strict CORS allowlists (`ALLOWED_ORIGINS`) and sliding-window rate limiting (`RATE_LIMIT_RPM`) protect all management routes.
 
-I maintain claude-swap in my spare time, so a reply can take a while. Fixes go into the next release; older releases are not patched.
+3. **Device & Session Revocation**
+   - Every browser or mobile login registers a device session in `SessionRegistry` (`/var/data/cloud_state/sessions.json`) and Supabase `devices`.
+   - Revoking a device via `DELETE /api/v1/devices/{device_id}` immediately invalidates its API and WebSocket access.
 
-## What is not a vulnerability
+4. **Database Row Level Security (RLS)**
+   - All Supabase tables in `supabase/migrations/0001_claudeit_schema.sql` enforce `auth.uid() = user_id` (or `auth.uid() = id` on `profiles`) so users can only read and modify their own metadata.
+   - `SUPABASE_SERVICE_ROLE_KEY` is used strictly on the backend and must never be configured in frontend (`web/`) environment variables.
 
-A program that runs as your own user can read the credentials cswap stores. The same is true of the login Claude Code keeps for itself, and cswap does not try to protect against it.
+5. **Log Redaction**
+   - `cloud_backend/app/security/redaction.py` redacts Bearer tokens, `sk-ant-*` keys, JWTs, and password/secret JSON fields from logs.
 
-Anything else that is not a security problem belongs in the [bug report form](https://github.com/realiti4/claude-swap/issues/new/choose).
+## Reporting a Vulnerability
+
+If you discover a security vulnerability in Claudeit:
+
+- **Do not** open a public GitHub issue with exploit details, tokens, or credential contents.
+- Report privately to the repository owner via GitHub Security Advisories (**Security → Advisories → Report a vulnerability**).
+- Include:
+  - Steps to reproduce the issue.
+  - Affected component (`cloud_backend`, `web`, `supabase`, or `src/claude_swap`).
+  - Environment details (host platform, browser, deployment target).
+- **Never** include real OAuth tokens, API keys, `.credentials.json` files, or `SUPABASE_SERVICE_ROLE_KEY` values in a report.
+
+## Out of Scope
+
+- Access by a user or process running with the same OS privileges as the central host owner on `/var/data`.
+- Misconfigured deployments where `APP_ENV` is left as `development` or `ALLOW_LOCAL_DEV_AUTH=true` in a public environment.
