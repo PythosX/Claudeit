@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claudeit — Offline</title>
+    <style>
+      :root {
+        --bg: #0D0D0D;
+        --card: #1C1C1C;
+        --border: #292929;
+        --text: #F5F5F5;
+        --muted: #A1A1AA;
+        --warn: #FBBF24;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 24px;
+      }
+      .box {
+        max-width: 440px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--warn);
+        margin-bottom: 12px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--warn);
+      }
+      h1 { font-size: 18px; margin: 0 0 8px; font-weight: 600; }
+      p { font-size: 14px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
+      button {
+        background: #F5F5F5;
+        color: #111111;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <div class="pill"><span class="dot"></span> Central host unreachable</div>
+      <h1>You are currently offline</h1>
+      <p>
+        Claudeit cannot reach the central cloud host. Remote engine operations are paused and
+        pending commands are never executed automatically without re-validation.
+      </p>
+      <button onclick="window.location.reload()">Retry connection</button>
+    </div>
+  </body>
+</html>
