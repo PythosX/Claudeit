@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: claudeit-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: claudeit-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DATA_ROOT
+        value: /var/data
+      - key: HOME
+        value: /var/data/home
+      - key: XDG_DATA_HOME
+        value: /var/data/xdg
+      - key: AUTOSWITCH_AUTOSTART
+        value: "false"
+      - key: ALLOW_LOCAL_DEV_AUTH
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
